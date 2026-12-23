@@ -1,5 +1,9 @@
 const $ = id => document.getElementById(id)
 const icons = {
+ sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2',
+ moon:'M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z',
+ rain:'M6 14a4 4 0 1 1 1-8 6 6 0 0 1 11 2 3 3 0 0 1 0 6M9 14l-2 5m7-5-3 8m7-6-2 5',
+ speaker:'M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q7 7 0 14',
  settings:'M3 6h7m4 0h7M3 18h12m4 0h2M3 12h2m4 0h12 M14 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M9 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M19 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
  full:'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5',
  reset:'M4 10a8 8 0 1 1 1 7M4 4v6h6',
@@ -16,8 +20,12 @@ document.querySelectorAll('[data-icon]').forEach(b=>{
  b.title=b.ariaLabel
  if(b.classList.contains('close')) b.onclick=()=>b.parentElement.close()
 })
-let cfg={focus:50,rest:10,count:3,light:true,chime:true,scene:0,noise:true,volume:35}
-try{Object.assign(cfg,JSON.parse(localStorage.waymark))}catch{}
+let cfg={focus:50,rest:10,count:3,night:false,rain:false,version:2,chime:true,scene:0,noise:true,volume:35}
+try{
+ const saved=JSON.parse(localStorage.waymark)
+ Object.assign(cfg,saved)
+ if(saved.version!==2)cfg.scene=saved.scene===4?1:0
+}catch{}
 function save(){try{localStorage.waymark=JSON.stringify(cfg)}catch{}}
 let step=0,left=cfg.focus*60000,end=0,length=0,active=false
 const running=()=>end!==0, done=()=>step>=cfg.count*2
@@ -25,11 +33,11 @@ const duration=()=>60000*(step%2?cfg.rest:cfg.focus)
 const trail=$('trail')
 function scene(i){
  cfg.scene=i
- $('map').src='maps/'+i+'.webp'
  $('scene').innerHTML=icon('scene')+routes[i][0]+icon('up')
  $('scene').title='Change scenery'
  trail.setAttribute('d',routes[i][2])
  length=trail.getTotalLength()
+ paint()
  $('marks').innerHTML=''
  $('progress').innerHTML=''
  for(let j=1;j<=cfg.count;j++){
@@ -42,14 +50,15 @@ function scene(i){
 }
 routes.forEach(([name,theme],i)=>{
  const b=document.createElement('button')
- b.innerHTML='<img alt="" src="maps/'+i+'.webp"><span>'+name+'<small>'+theme+'</small></span>'
+ b.innerHTML='<canvas width="836" height="470"></canvas><span>'+name+'<small>'+theme+'</small></span>'
  b.onclick=()=>{scene(i);save();$('places').close()}
  $('choices').append(b)
+ landscape(b.firstChild,i,false,false)
 })
 $('scene').onclick=()=>$('places').showModal()
 $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
 $('full').hidden=!document.fullscreenEnabled
-let ctx,gain
+let ctx,gain,shower
 function audio(){
  if(!ctx){
   ctx=new AudioContext()
@@ -70,17 +79,29 @@ function audio(){
   gain.gain.value=0
   src.connect(gain).connect(ctx.destination)
   src.start()
+  shower=makeRain(ctx)
+
  }
  ctx.resume()
 }
 function sound(){
- $('sound').ariaPressed=String(cfg.noise)
- $('sound').innerHTML=icon(cfg.noise?'wave':'mute')+'Brown noise'
- $('sound').title=cfg.noise?'Mute brown noise':'Enable brown noise'
+ $('sound').innerHTML=icon(cfg.rain?'rain':'wave')+(cfg.rain?'Rain':'Brown noise')+icon('up')
+ $('sound').title='Choose soundscape'
+ $('mute').innerHTML=icon(cfg.noise?'speaker':'mute')
+ $('mute').title=$('mute').ariaLabel=cfg.noise?'Mute ambience':'Unmute ambience'
  $('volume').value=cfg.volume
- if(gain)gain.gain.setTargetAtTime(cfg.noise&&running()?cfg.volume/120:0,ctx.currentTime,.06)
+ for(const k of ['brown','rain'])$(k).ariaPressed=String((k==='rain')===cfg.rain)
+ if(gain){
+  const level=cfg.noise&&running()?cfg.volume/120:0
+  gain.gain.setTargetAtTime(cfg.rain?0:level,ctx.currentTime,.1)
+  shower.gain.setTargetAtTime(cfg.rain?level:0,ctx.currentTime,.1)
+ }
 }
-$('sound').onclick=()=>{cfg.noise=!cfg.noise;if(!cfg.volume)cfg.volume=35;sound();save()}
+$('sound').onclick=()=>$('sounds').showModal()
+for(const k of ['brown','rain'])$(k).onclick=()=>{
+ cfg.rain=k==='rain';sound();paint();save();$('sounds').close()
+}
+$('mute').onclick=()=>{cfg.noise=!cfg.noise;if(!cfg.volume)cfg.volume=35;sound();save()}
 $('volume').oninput=e=>{cfg.volume=Number(e.target.value);cfg.noise=cfg.volume>0;sound();save()}
 function cue(){
  if(!ctx||!cfg.chime)return
@@ -111,7 +132,6 @@ function render(){
  const pos=trail.getPointAtLength(length*progress)
  $('spark').setAttribute('transform','translate('+pos.x+' '+pos.y+') scale('+(innerWidth<600?2:1)+' '+aspect*(innerWidth<600?2:1)+')')
  trail.style.strokeDasharray=length*progress+' '+(length+1)
- $('night').style.opacity=cfg.light?.06+.62*Math.sin(Math.PI*progress)**2:0
  const secs=Math.ceil(left/1000)
  const str=String(Math.floor(secs/60)).padStart(2,'0')+':'+String(secs%60).padStart(2,'0')
  $('time').textContent=str
@@ -160,7 +180,7 @@ form.oninput=()=>{
 }
 $('settings').onclick=()=>{
  fields.forEach(k=>$(k).value=cfg[k])
- for(const k of ['chime','light'])$(k).checked=cfg[k]
+ for(const k of ['chime'])$(k).checked=cfg[k]
  form.oninput()
  $('options').showModal()
 }
@@ -168,21 +188,17 @@ form.onsubmit=e=>{
  e.preventDefault()
  const restart=changed()
  fields.forEach(k=>cfg[k]=Number($(k).value))
- for(const k of ['chime','light'])cfg[k]=$(k).checked
+ for(const k of ['chime'])cfg[k]=$(k).checked
  if(restart)reset()
  scene(cfg.scene);save();$('options').close()
 }
-// Small moving reflections in the lake and off the coast.
-const shimmer=document.createElement('div')
-shimmer.id='shimmer'
-for(let j=0;j<54;j++){
- const glint=document.createElement('span')
- const lake=j<30
- glint.style.cssText='left:'+((lake?46:1)+Math.random()*(lake?6:8))+'%;top:'+((lake?52:64)+Math.random()*(lake?4:7))+'%;animation-delay:-'+Math.random()*7+'s'
- shimmer.append(glint)
+function paint(){
+ landscape($('map'),cfg.scene,cfg.night,cfg.rain)
+ $('day').innerHTML=icon(cfg.night?'moon':'sun')
+ $('day').title=$('day').ariaLabel=cfg.night?'Switch to day':'Switch to night'
 }
-$('world').insertBefore(shimmer,$('night'))
-scene(cfg.scene);controls()
+$('day').onclick=()=>{cfg.night=!cfg.night;paint();save()}
+scene(cfg.scene);animateWorld();controls()
 setInterval(tick,250)
 document.addEventListener('visibilitychange',tick)
 window.onresize=render

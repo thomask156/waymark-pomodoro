@@ -3,10 +3,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Waymark · Focus timer</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 <div id="world">
-<img id="map" alt="" src="maps/0.webp">
-<div id="night"></div>
+<canvas id="map" width="836" height="470"></canvas>
+<canvas id="life" width="836" height="470"></canvas>
 <svg viewBox="0 0 1672 941" preserveAspectRatio="none" role="img" aria-label="Journey along the trail">
 <path id="trail" stroke="#ffdd8c" fill="none" stroke-width="3"/>
 <g id="marks"></g>
@@ -14,6 +14,7 @@
 <defs><radialGradient id="halo"><stop stop-color="#fff"/><stop offset=".3" stop-color="#ffbf42" stop-opacity=".95"/><stop offset="1" stop-color="#ff9714" stop-opacity="0"/></radialGradient></defs>
 </svg></div>
 <header><div class="brand"><svg viewBox="0 0 44 32"><path d="M2 27 17 5l6 9 5-7 14 20H2m12 0 9-13 9 13M11 14l6 2 4-3"/></svg>Waymark</div>
+<button id="day" data-icon="sun" aria-label="Switch to night"></button>
 <button id="settings" data-icon="settings" aria-label="Timer settings"></button>
 <button id="full" data-icon="full" aria-label="Toggle fullscreen"></button></header>
 <main>
@@ -28,8 +29,9 @@
 </main>
 <footer>
 <button id="scene"></button>
-<div class="glass"><button id="sound"></button><input type="range" id="volume" aria-label="Brown noise volume"></div>
+<div class="glass"><button id="sound"></button><button id="mute" aria-label="Mute ambience"></button><input type="range" id="volume" aria-label="Ambience volume"></div>
 </footer>
+<dialog id="sounds"><button class="close" data-icon="close" aria-label="Close"></button><h2>Soundscape</h2><button id="brown">Brown noise</button><button id="rain">Rain</button></dialog>
 <dialog id="options">
 <button class="close" data-icon="close" aria-label="Close"></button>
 <h2>Timer settings</h2>
@@ -38,7 +40,6 @@
 <label>Break minutes <input id="rest" type="number" min="1" max="60" required></label>
 <label>Rounds <input id="count" type="number" min="1" max="12" required></label>
 <label>Transition chime <input type="checkbox" id="chime"></label>
-<label>Changing light <input type="checkbox" id="light"></label>
 <p id="total"></p>
 <button class="primary" id="save">Save settings</button>
 </form></dialog>
@@ -47,6 +48,7 @@
 <h2>Choose scenery</h2><div id="choices"></div>
 </dialog>
 <dialog id="confirmReset"><button class="close" data-icon="close" aria-label="Close"></button><h2>Restart journey?</h2><p>Your progress will reset to the first focus interval.</p><button class="primary" id="restart">Restart</button></dialog>
-<script src="routes.js"></script>
-<script src="app.js"></script>
+<script src="routes.js?v=2"></script>
+<script src="landscape.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </html>
