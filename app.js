@@ -50,10 +50,10 @@ function scene(i){
 }
 routes.forEach(([name,theme],i)=>{
  const b=document.createElement('button')
- b.innerHTML='<canvas width="836" height="470"></canvas><span>'+name+'<small>'+theme+'</small></span>'
+ b.innerHTML='<img alt="" src="'+paintings[i].src+'"><span>'+name+'<small>'+theme+'</small></span>'
  b.onclick=()=>{scene(i);save();$('places').close()}
  $('choices').append(b)
- landscape(b.firstChild,i,false,false)
+
 })
 $('scene').onclick=()=>$('places').showModal()
 $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()

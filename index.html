@@ -3,10 +3,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Waymark · Focus timer</title>
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 <div id="world">
-<canvas id="map" width="836" height="470"></canvas>
-<canvas id="life" width="836" height="470"></canvas>
+<canvas id="map" width="1672" height="941"></canvas>
+<canvas id="life" width="1672" height="941"></canvas>
 <svg viewBox="0 0 1672 941" preserveAspectRatio="none" role="img" aria-label="Journey along the trail">
 <path id="trail" stroke="#ffdd8c" fill="none" stroke-width="3"/>
 <g id="marks"></g>
@@ -14,9 +14,9 @@
 <defs><radialGradient id="halo"><stop stop-color="#fff"/><stop offset=".3" stop-color="#ffbf42" stop-opacity=".95"/><stop offset="1" stop-color="#ff9714" stop-opacity="0"/></radialGradient></defs>
 </svg></div>
 <header><div class="brand"><svg viewBox="0 0 44 32"><path d="M2 27 17 5l6 9 5-7 14 20H2m12 0 9-13 9 13M11 14l6 2 4-3"/></svg>Waymark</div>
-<button id="day" data-icon="sun" aria-label="Switch to night"></button>
+<div class="tools"><button id="day" data-icon="sun" aria-label="Switch to night"></button>
 <button id="settings" data-icon="settings" aria-label="Timer settings"></button>
-<button id="full" data-icon="full" aria-label="Toggle fullscreen"></button></header>
+<button id="full" data-icon="full" aria-label="Toggle fullscreen"></button></div></header>
 <main>
 <div class="status" aria-live="polite"><b id="phase">Focus</b><span id="round"></span></div>
 <div role="timer" id="time">50:00</div>
@@ -48,7 +48,7 @@
 <h2>Choose scenery</h2><div id="choices"></div>
 </dialog>
 <dialog id="confirmReset"><button class="close" data-icon="close" aria-label="Close"></button><h2>Restart journey?</h2><p>Your progress will reset to the first focus interval.</p><button class="primary" id="restart">Restart</button></dialog>
-<script src="routes.js?v=2"></script>
-<script src="landscape.js?v=2"></script>
-<script src="app.js?v=2"></script>
+<script src="routes.js?v=3"></script>
+<script src="landscape.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </html>
