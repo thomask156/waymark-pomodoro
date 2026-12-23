@@ -20,7 +20,7 @@ document.querySelectorAll('[data-icon]').forEach(b=>{
  b.title=b.ariaLabel
  if(b.classList.contains('close')) b.onclick=()=>b.parentElement.close()
 })
-let cfg={focus:50,rest:10,count:3,night:false,rain:false,version:2,chime:true,scene:0,noise:true,volume:35}
+let cfg={focus:50,rest:10,count:3,night:false,rain:false,version:2,chime:true,scene:0,noise:true,volume:35,wait:false,hide:false}
 try{
  const saved=JSON.parse(localStorage.waymark)
  Object.assign(cfg,saved)
@@ -30,6 +30,24 @@ function save(){try{localStorage.waymark=JSON.stringify(cfg)}catch{}}
 let step=0,left=cfg.focus*60000,end=0,length=0,active=false
 const running=()=>end!==0, done=()=>step>=cfg.count*2
 const duration=()=>60000*(step%2?cfg.rest:cfg.focus)
+// Keep progress per tab. Reloading always requires a click to resume audio.
+const schedule=()=>[cfg.focus,cfg.rest,cfg.count].join(',')
+function checkpoint(){
+ try{
+  if(done()||(!active&&!step))sessionStorage.removeItem('waymarkProgress')
+  else sessionStorage.waymarkProgress=JSON.stringify({schedule:schedule(),step,left})
+ }catch{}
+}
+window.addEventListener('pagehide',()=>{
+ if(running())tick()
+ checkpoint()
+})
+try{
+ const last=JSON.parse(sessionStorage.waymarkProgress)
+ if(last.schedule===schedule()&&Number.isInteger(last.step)&&last.step>=0&&last.step<2*cfg.count&&last.left>0){
+  step=last.step;left=Math.min(last.left,duration());active=true
+ }
+}catch{}
 const trail=$('trail')
 function scene(i){
  cfg.scene=i
@@ -115,12 +133,14 @@ function cue(){
  }
 }
 function controls(){
- const label=done()?'Start again':running()?'Pause':active?'Resume':'Start'
+ const label=done()?'Start again':running()?'Pause':cfg.wait&&step>0&&step%2===0&&left===duration()?'Start focus':active?'Resume':'Start'
  $('start').innerHTML=icon(running()?'pause':'play')+label
  $('skip').disabled=done()
  sound()
  render()
+ checkpoint()
 }
+$('clockToggle').onclick=()=>{cfg.hide=!cfg.hide;save();render()}
 function render(){
  const aspect=$('world').clientWidth/1672/($('world').clientHeight/941)
  for(const dot of $('marks').children){
@@ -134,13 +154,15 @@ function render(){
  trail.style.strokeDasharray=length*progress+' '+(length+1)
  const secs=Math.ceil(left/1000)
  const str=String(Math.floor(secs/60)).padStart(2,'0')+':'+String(secs%60).padStart(2,'0')
- $('time').textContent=str
- $('time').classList.toggle('long',str.length>5)
- const phase=done()?'Complete':step%2?'Break':'Focus'
+ $('clockToggle').classList.toggle('concealed',cfg.hide)
+ $('clockToggle').title=$('clockToggle').ariaLabel=cfg.hide?'Show countdown':'Hide countdown'
+ $('time').textContent=cfg.hide?'Show timer':str
+ $('time').classList.toggle('long',!cfg.hide&&str.length>5)
+ const phase=done()?'Complete':step%2?'Break':cfg.wait&&step>0&&!running()&&left===duration()?'Ready':'Focus'
  if($('phase').textContent!==phase)$('phase').textContent=phase
  const label='Round '+Math.min(round+1,cfg.count)+' of '+cfg.count
  if($('round').textContent!==label)$('round').textContent=label
- document.title=str+' · '+phase+' · Waymark'
+ document.title=(cfg.hide?'':str+' · ')+phase+' · Waymark'
  document.querySelectorAll('em').forEach((el,i)=>el.style.width=Math.max(0,Math.min(100,(progress*cfg.count-i)*100))+'%')
 }
 function reset(){
@@ -155,7 +177,15 @@ function tick(){
  if(!running())return
  const now=Date.now()
  if(now>=end){
-  do{advance();end+=left}while(running()&&now>=end)
+  do{
+   advance()
+   if(cfg.wait&&!done()&&step%2===0){
+    end=0
+    cue();controls()
+    return
+   }
+   end+=left
+  }while(running()&&now>=end)
   cue();controls()
  }
  left=Math.max(0,end-now)
@@ -171,16 +201,24 @@ $('skip').onclick=()=>{advance();if(running())end=Date.now()+left;controls()}
 $('reset').onclick=()=>{if(step||active)$('confirmReset').showModal();else reset()}
 $('restart').onclick=()=>{reset();$('confirmReset').close()}
 const fields=['focus','rest','count']
+const switches=['chime','wait','hide']
 function changed(){return fields.some(k=>cfg[k]!==Number($(k).value))}
 const form=document.querySelector('form')
+const presets=document.querySelectorAll('#presets button')
+for(const b of presets)b.onclick=()=>{
+ const values=b.dataset.minutes.split(',')
+ fields.forEach((key,i)=>$(key).value=values[i])
+ form.oninput()
+}
 form.oninput=()=>{
+ for(const b of presets)b.ariaPressed=String(b.dataset.minutes===fields.map(k=>$(k).value).join(','))
  const mins=(+$('focus').value + +$('rest').value)*$('count').value
  $('total').textContent=mins+' minutes including the final break'
  $('save').textContent=changed()&&(active||step)?'Save and restart':'Save settings'
 }
 $('settings').onclick=()=>{
  fields.forEach(k=>$(k).value=cfg[k])
- for(const k of ['chime'])$(k).checked=cfg[k]
+ for(const k of switches)$(k).checked=cfg[k]
  form.oninput()
  $('options').showModal()
 }
@@ -188,7 +226,7 @@ form.onsubmit=e=>{
  e.preventDefault()
  const restart=changed()
  fields.forEach(k=>cfg[k]=Number($(k).value))
- for(const k of ['chime'])cfg[k]=$(k).checked
+ for(const k of switches)cfg[k]=$(k).checked
  if(restart)reset()
  scene(cfg.scene);save();$('options').close()
 }

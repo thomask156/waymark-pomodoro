@@ -116,3 +116,12 @@ input[type=range]{width:55px}
  .tools{gap:6px}
 }
 
+
+#presets{display:flex;gap:8px;margin-bottom:22px}
+#presets button{flex:1;padding:0 4px;height:40px}
+#presets [aria-pressed=true]{color:var(--gold);border-color:var(--gold);background:#ffdc9415}
+#clockToggle{height:auto;display:block;background:none;border:0;padding:0;text-align:left;backdrop-filter:none;border-radius:6px;text-shadow:inherit}
+#time{display:block}
+#clockToggle.concealed #time{font:500 15px 'Segoe UI',sans-serif;letter-spacing:normal;margin:16px 0;color:#fff9dd;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:400px){#options{padding:22px}}
+

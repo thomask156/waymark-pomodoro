@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Waymark · Focus timer</title>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 <div id="world">
 <canvas id="map" width="1672" height="941"></canvas>
 <canvas id="life" width="1672" height="941"></canvas>
@@ -19,7 +19,7 @@
 <button id="full" data-icon="full" aria-label="Toggle fullscreen"></button></div></header>
 <main>
 <div class="status" aria-live="polite"><b id="phase">Focus</b><span id="round"></span></div>
-<div role="timer" id="time">50:00</div>
+<button id="clockToggle" aria-label="Hide countdown" title="Hide countdown"><span role="timer" id="time">50:00</span></button>
 <div id="progress"></div>
 <section>
 <button id="start"></button>
@@ -36,10 +36,17 @@
 <button class="close" data-icon="close" aria-label="Close"></button>
 <h2>Timer settings</h2>
 <form>
+<div id="presets" aria-label="Focus and break presets">
+<button type="button" data-minutes="25,5,4">25 / 5</button>
+<button type="button" data-minutes="50,10,3">50 / 10</button>
+<button type="button" data-minutes="90,15,1">90 / 15</button>
+</div>
 <label>Focus minutes <input id="focus" type="number" min="1" max="180" required></label>
 <label>Break minutes <input id="rest" type="number" min="1" max="60" required></label>
 <label>Rounds <input id="count" type="number" min="1" max="12" required></label>
 <label>Transition chime <input type="checkbox" id="chime"></label>
+<label>Wait for me after breaks <input type="checkbox" id="wait"></label>
+<label>Hide countdown <input type="checkbox" id="hide"></label>
 <p id="total"></p>
 <button class="primary" id="save">Save settings</button>
 </form></dialog>
@@ -50,5 +57,5 @@
 <dialog id="confirmReset"><button class="close" data-icon="close" aria-label="Close"></button><h2>Restart journey?</h2><p>Your progress will reset to the first focus interval.</p><button class="primary" id="restart">Restart</button></dialog>
 <script src="routes.js?v=3"></script>
 <script src="landscape.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </html>
