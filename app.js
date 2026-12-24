@@ -98,40 +98,13 @@ function audio(){
   src.connect(gain).connect(ctx.destination)
   src.start()
   shower=makeRain(ctx)
+  loadLayers()
 
  }
  ctx.resume()
 }
-function sound(){
- $('sound').innerHTML=icon(cfg.rain?'rain':'wave')+(cfg.rain?'Rain':'Brown noise')+icon('up')
- $('sound').title='Choose soundscape'
- $('mute').innerHTML=icon(cfg.noise?'speaker':'mute')
- $('mute').title=$('mute').ariaLabel=cfg.noise?'Mute ambience':'Unmute ambience'
- $('volume').value=cfg.volume
- for(const k of ['brown','rain'])$(k).ariaPressed=String((k==='rain')===cfg.rain)
- if(gain){
-  const level=cfg.noise&&running()?cfg.volume/120:0
-  gain.gain.setTargetAtTime(cfg.rain?0:level,ctx.currentTime,.1)
-  shower.gain.setTargetAtTime(cfg.rain?level:0,ctx.currentTime,.1)
- }
-}
-$('sound').onclick=()=>$('sounds').showModal()
-for(const k of ['brown','rain'])$(k).onclick=()=>{
- cfg.rain=k==='rain';sound();paint();save();$('sounds').close()
-}
 $('mute').onclick=()=>{cfg.noise=!cfg.noise;if(!cfg.volume)cfg.volume=35;sound();save()}
 $('volume').oninput=e=>{cfg.volume=Number(e.target.value);cfg.noise=cfg.volume>0;sound();save()}
-function cue(){
- if(!ctx||!cfg.chime)return
- const t=ctx.currentTime
- for(const f of [392,494,587]){
-  const osc=ctx.createOscillator(),g=ctx.createGain()
-  osc.frequency.value=f
-  g.gain.setValueAtTime(0,t).linearRampToValueAtTime(.045,t+.12).exponentialRampToValueAtTime(.0001,t+2)
-  osc.connect(g).connect(ctx.destination)
-  osc.start();osc.stop(t+2)
- }
-}
 function controls(){
  const label=done()?'Start again':running()?'Pause':cfg.wait&&step>0&&step%2===0&&left===duration()?'Start focus':active?'Resume':'Start'
  $('start').innerHTML=icon(running()?'pause':'play')+label
@@ -152,6 +125,7 @@ function render(){
  const pos=trail.getPointAtLength(length*progress)
  $('spark').setAttribute('transform','translate('+pos.x+' '+pos.y+') scale('+(innerWidth<600?2:1)+' '+aspect*(innerWidth<600?2:1)+')')
  trail.style.strokeDasharray=length*progress+' '+(length+1)
+ routePoint=pos;updateMix()
  const secs=Math.ceil(left/1000)
  const str=String(Math.floor(secs/60)).padStart(2,'0')+':'+String(secs%60).padStart(2,'0')
  $('clockToggle').classList.toggle('concealed',cfg.hide)
@@ -163,7 +137,8 @@ function render(){
  const label='Round '+Math.min(round+1,cfg.count)+' of '+cfg.count
  if($('round').textContent!==label)$('round').textContent=label
  document.title=(cfg.hide?'':str+' · ')+phase+' · Waymark'
- document.querySelectorAll('em').forEach((el,i)=>el.style.width=Math.max(0,Math.min(100,(progress*cfg.count-i)*100))+'%')
+ updateMini()
+ document.querySelectorAll('#progress em').forEach((el,i)=>el.style.width=Math.max(0,Math.min(100,(progress*cfg.count-i)*100))+'%')
 }
 function reset(){
  end=step=0;active=false;left=duration();controls()
@@ -178,6 +153,7 @@ function tick(){
  const now=Date.now()
  if(now>=end){
   do{
+   if(step%2===0)recordRound(end)
    advance()
    if(cfg.wait&&!done()&&step%2===0){
     end=0
@@ -201,7 +177,7 @@ $('skip').onclick=()=>{advance();if(running())end=Date.now()+left;controls()}
 $('reset').onclick=()=>{if(step||active)$('confirmReset').showModal();else reset()}
 $('restart').onclick=()=>{reset();$('confirmReset').close()}
 const fields=['focus','rest','count']
-const switches=['chime','wait','hide']
+const switches=['wait','hide']
 function changed(){return fields.some(k=>cfg[k]!==Number($(k).value))}
 const form=document.querySelector('form')
 const presets=document.querySelectorAll('#presets button')
@@ -236,6 +212,7 @@ function paint(){
  $('day').title=$('day').ariaLabel=cfg.night?'Switch to day':'Switch to night'
 }
 $('day').onclick=()=>{cfg.night=!cfg.night;paint();save()}
+initMixer();initJournal();initDevice()
 scene(cfg.scene);animateWorld();controls()
 setInterval(tick,250)
 document.addEventListener('visibilitychange',tick)

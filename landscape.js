@@ -97,12 +97,12 @@ function animateWorld(){
   }
   if(cfg.rain){
    c.beginPath()
-   for(let i=0;i<950;i++){
+   for(let i=0;i<[300,950,1450,1800][cfg.weather];i++){
     const x=((i*293.37-t*120)%1740+1740)%1740-30,y=(i*109.48+t*(570+i%9*34))%980
     c.moveTo(x,y);c.lineTo(x-3,y+8+i%12)
    }
    c.strokeStyle='#d2e3fa50';c.lineWidth=1.15;c.stroke()
-   for(let i=0;i<40;i++){
+   for(let i=0;i<[15,40,58,72][cfg.weather];i++){
     const a=(t*1.4+i*.23)%1,x=i<22?x0+sin(i*33)*74:30+i*47%220,y=i<22?y0+cos(i*17)*23:71+i*19%330
     c.beginPath();c.ellipse(x,y,a*10,a*3,0,0,PI*2)
     c.strokeStyle='rgba(205,238,255,'+(1-a)*.54+')';c.stroke()

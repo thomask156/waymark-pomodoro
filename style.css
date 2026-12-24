@@ -125,3 +125,60 @@ input[type=range]{width:55px}
 #clockToggle.concealed #time{font:500 15px 'Segoe UI',sans-serif;letter-spacing:normal;margin:16px 0;color:#fff9dd;text-decoration:underline;text-underline-offset:4px}
 @media(max-width:400px){#options{padding:22px}}
 
+
+#desk{display:flex;margin-top:16px;gap:8px;align-items:center}
+#desk button{height:39px;font-size:14px;gap:9px;background:#081b30a6}
+#desk button:hover{background:#284761}
+#journal{min-width:0;padding:0 14px}
+#summary{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#goalRing{flex:none;width:16px;height:16px;border-radius:50%;background:conic-gradient(var(--gold) var(--amount),#ffffff42 0);mask:radial-gradient(circle,transparent 44%,black 48%)}
+#mini{width:39px;flex:none;padding:0}
+#notice{font-size:13px}
+#planner,#sounds{width:min(450px,94vw)}
+dialog{max-height:90dvh;scrollbar-width:thin;scrollbar-color:#567186 transparent}
+dialog small{line-height:1.45}
+input[type=text],#taskName,select{color:#fffaf0;background:#172f46;border:1px solid #ffffff40;border-radius:10px;font:inherit;padding:9px}
+select{max-width:53%}
+#mix label{display:grid;grid-template-columns:105px 1fr 30px;gap:8px}
+#mix input{width:100%}
+output{text-align:right;color:var(--gold);font-size:14px}
+#mix,nav{border-bottom:1px solid #ffffff25;padding-bottom:10px}
+#sounds #listen{background:var(--gold);margin-bottom:0;border-radius:30px}
+#audioMessage:empty{display:none}
+#install{height:38px;margin:14px auto 6px}
+#installHint{text-align:center}
+nav{display:flex;gap:8px}
+nav button{height:38px;flex:1}
+nav [aria-pressed=true],.task [aria-pressed=true],.earned{color:var(--gold);border-color:var(--gold)}
+progress{width:100%;height:9px;accent-color:var(--gold)}
+#daySummary{margin:6px 0 19px}
+#taskName{width:100%;cursor:text}
+#taskName::placeholder{color:#acbfd2}
+.task{display:flex;align-items:center;gap:6px;margin:12px 0}
+.task button{height:auto;min-height:36px;padding:6px 9px;border-radius:12px}
+.task button:first-of-type{flex:1;overflow-wrap:anywhere;text-align:left;justify-content:flex-start}
+.task button:disabled{text-decoration:line-through;opacity:.6}
+.task input{flex:none}
+#chart{height:88px;display:flex;align-items:end;gap:3px;margin:14px 0 6px}
+#chart button{padding:0;flex:1;border:none;background:#ffdc94;border-radius:4px 4px 0 0}
+#chart button:hover{background:white}
+#history p{border-top:1px solid #ffffff25;padding-top:10px;overflow-wrap:anywhere}
+#badges{display:flex;gap:6px;flex-wrap:wrap}
+#badges span{border:1px solid;border-radius:20px;padding:5px 9px;font-size:13px}
+#badges span:not(.earned){color:#9bafbf}
+h3{font:21px Georgia}
+@media(max-aspect-ratio:6/5){
+ main{top:11%}
+ #desk{margin-top:8px}
+ #desk button{height:34px}
+ #time{font-size:clamp(68px,22vw,98px)}
+ #progress{margin-bottom:14px}
+}
+@media(max-height:740px) and (max-aspect-ratio:6/5){
+ #time,#time.long{font-size:64px}
+ #start,section button[data-icon]{height:39px}
+ #world{height:38%}
+}
+@media(max-height:500px){#desk{margin-top:4px}#desk button{height:31px}}
+@media(max-width:400px){#planner,#sounds{padding:21px}#mix label{grid-template-columns:95px 1fr 28px}}
+

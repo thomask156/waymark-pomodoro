@@ -3,7 +3,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Waymark · Focus timer</title>
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#081c30">
 <div id="world">
 <canvas id="map" width="1672" height="941"></canvas>
 <canvas id="life" width="1672" height="941"></canvas>
@@ -26,12 +30,25 @@
 <button id="reset" data-icon="reset" aria-label="Restart journey"></button>
 <button id="skip" data-icon="skip" aria-label="Skip interval"></button>
 </section>
+<div id="desk">
+<button id="journal" aria-label="Tasks, daily goal and history"><span id="goalRing"></span><span id="summary"></span></button>
+<button id="mini" title="Floating timer" aria-label="Floating timer"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><rect x="11" y="11" width="8" height="6" rx="1" fill="currentColor"/></svg></button>
+</div>
+<div id="notice" role="status"></div>
 </main>
 <footer>
 <button id="scene"></button>
 <div class="glass"><button id="sound"></button><button id="mute" aria-label="Mute ambience"></button><input type="range" id="volume" aria-label="Ambience volume"></div>
 </footer>
-<dialog id="sounds"><button class="close" data-icon="close" aria-label="Close"></button><h2>Soundscape</h2><button id="brown">Brown noise</button><button id="rain">Rain</button></dialog>
+<dialog id="sounds"><button class="close" data-icon="close" aria-label="Close"></button>
+<h2>Sound mixer</h2>
+<div id="mix"></div>
+<label>Rain intensity<select id="weather"><option>Drizzle</option><option>Steady</option><option>Downpour</option><option>Thunderstorm</option></select></label>
+<label>Follow the trail<input type="checkbox" id="spatial"></label>
+<small>Blend in surf by the coast and flowing water near the lake or harbor.</small>
+<label>Transition<select id="tone"><option value="bell">Bell</option><option value="chimes">Wind chimes</option><option value="silent">Silence</option></select></label>
+<button id="listen" class="primary">Preview mix</button>
+<p id="audioMessage" role="status"></p></dialog>
 <dialog id="options">
 <button class="close" data-icon="close" aria-label="Close"></button>
 <h2>Timer settings</h2>
@@ -44,18 +61,38 @@
 <label>Focus minutes <input id="focus" type="number" min="1" max="180" required></label>
 <label>Break minutes <input id="rest" type="number" min="1" max="60" required></label>
 <label>Rounds <input id="count" type="number" min="1" max="12" required></label>
-<label>Transition chime <input type="checkbox" id="chime"></label>
+<label>Desktop notifications <input type="checkbox" id="alerts"></label>
+<small id="permission"></small>
 <label>Wait for me after breaks <input type="checkbox" id="wait"></label>
 <label>Hide countdown <input type="checkbox" id="hide"></label>
 <p id="total"></p>
 <button class="primary" id="save">Save settings</button>
+<button type="button" id="install">Install Waymark</button><small id="installHint"></small>
 </form></dialog>
+<dialog id="planner">
+<button class="close" data-icon="close" aria-label="Close"></button><h2>Focus journal</h2>
+<nav><button id="tasksTab">Tasks</button><button id="statsTab">History</button></nav>
+<label>Daily goal in minutes<input type="number" id="goal" min="1" max="1440"></label>
+<progress id="daily"></progress><small id="daySummary"></small>
+<div id="tasksPanel">
+<form id="addTask">
+<input id="taskName" placeholder="What are you working on?" aria-label="Task name" maxlength="100" required>
+<label>Estimated rounds<input id="estimate" type="number" min="1" max="99" value="1" required></label>
+<button class="primary">Add task</button></form>
+<div id="taskList"></div></div>
+<div id="statsPanel" hidden>
+<label>Focus time<select id="period"><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select></label>
+<div id="totals"></div><div id="chart"></div><small id="chartInfo"></small>
+<h3>Milestones</h3><div id="badges"></div>
+<h3>Completed rounds</h3><div id="history"></div>
+</div><p>Only completed focus rounds count. Saved in this browser.</p></dialog>
 <dialog id="places">
 <button class="close" data-icon="close" aria-label="Close"></button>
 <h2>Choose scenery</h2><div id="choices"></div>
 </dialog>
 <dialog id="confirmReset"><button class="close" data-icon="close" aria-label="Close"></button><h2>Restart journey?</h2><p>Your progress will reset to the first focus interval.</p><button class="primary" id="restart">Restart</button></dialog>
 <script src="routes.js?v=3"></script>
-<script src="landscape.js?v=3"></script>
-<script src="app.js?v=4"></script>
+<script src="landscape.js?v=5"></script>
+<script src="features.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </html>
