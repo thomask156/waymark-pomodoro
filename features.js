@@ -41,7 +41,7 @@ function initMixer(){
 function loadLayers(){
  layers.brown=gain
  for(const key of ['rain','drizzle','downpour','wind','birds','river','waves','thunder','bell','chimes']){
-  buffers[key]=fetch('audio/'+key+'.wav').then(r=>{
+  buffers[key]=fetch('audio/'+key+'.wav?v=7').then(r=>{
    if(!r.ok)throw Error()
    return r.arrayBuffer()
   }).then(data=>ctx.decodeAudioData(data)).then(buffer=>{
@@ -286,4 +286,3 @@ function initDevice(){
   }).catch(()=>{$('installHint').textContent='Offline setup failed. Reload when connected.'})
  }
 }
-
