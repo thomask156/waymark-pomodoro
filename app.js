@@ -76,7 +76,7 @@ routes.forEach(([name,theme],i)=>{
 $('scene').onclick=()=>$('places').showModal()
 $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
 $('full').hidden=!document.fullscreenEnabled
-let ctx,gain,shower
+let ctx,gain
 function audio(){
  if(!ctx){
   ctx=new AudioContext()
@@ -97,7 +97,6 @@ function audio(){
   gain.gain.value=0
   src.connect(gain).connect(ctx.destination)
   src.start()
-  shower=makeRain(ctx)
   loadLayers()
 
  }

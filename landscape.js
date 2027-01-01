@@ -1,32 +1,3 @@
-// Layer filtered rain hiss with independent, pitched droplets in stereo.
-function makeRain(ctx){
- const gain=ctx.createGain()
- gain.gain.value=0;gain.connect(ctx.destination)
- const rate=ctx.sampleRate
- const buf=ctx.createBuffer(2,rate*16,rate)
- for(let ch=0;ch<2;ch++){
-  const a=buf.getChannelData(ch)
-  let low=0,mid=0
-  for(let i=0;i<a.length;i++){
-   const n=Math.random()-.5
-   low+=.035*(n-low);mid+=.46*(n-mid)
-   a[i]=low*1.8+mid*.44+n*.065
-  }
-  for(let j=0;j<4200;j++){
-   const pos=Math.floor(Math.random()*a.length)
-   const freq=(450+Math.random()*2100)*6.283/rate
-   const amp=.26*Math.random()**4
-   for(let k=0;k<rate*.04;k++){
-    const t=k/rate
-    a[(pos+k)%a.length]+=amp*Math.sin(k*freq*(1+5*t))*Math.exp(-165*t)
-   }
-  }
- }
- const src=ctx.createBufferSource()
- src.buffer=buf;src.loop=true;src.connect(gain);src.start()
- return gain
-}
-
 const paintings=['forest.webp','harbor.webp'].map(src=>{
  const img=new Image()
  img.onload=()=>{if(img===paintings[cfg.scene])paint()}

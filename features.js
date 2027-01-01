@@ -39,8 +39,8 @@ function initMixer(){
  $('sound').onclick=()=>{sound();$('sounds').showModal()}
 }
 function loadLayers(){
- layers.brown=gain;layers.rain=shower
- for(const key of ['wind','birds','river','waves','thunder','bell','chimes']){
+ layers.brown=gain
+ for(const key of ['rain','drizzle','downpour','wind','birds','river','waves','thunder','bell','chimes']){
   buffers[key]=fetch('audio/'+key+'.wav').then(r=>{
    if(!r.ok)throw Error()
    return r.arrayBuffer()
@@ -50,7 +50,7 @@ function loadLayers(){
    source.buffer=buffer;source.loop=true
    const level=layers[key]=ctx.createGain()
    level.gain.value=0;source.connect(level).connect(ctx.destination)
-   source.start();updateMix()
+   source.start(0,Math.random()*buffer.duration);updateMix()
   }).catch(()=>{$('audioMessage').textContent='Some sounds could not load. Reconnect and refresh.'})
  }
 }
@@ -64,14 +64,18 @@ function updateMix(){
   const dist=cfg.scene?Math.hypot(x-1000,y-550):Math.hypot(x-862,y-525)
   mix.river+=65*Math.exp(-Math.pow(dist/245,2))
  }
- mix.thunder=cfg.weather===3?mix.rain*.65:0
- mix.rain*=[.35,.85,1.35,1.5][cfg.weather]
+ // Crossfade independent stereo loops so intensity changes the texture.
+ const rain=mix.rain
+ mix.drizzle=rain*[.62,.27,.11,.08][cfg.weather]
+ mix.rain=rain*[.16,.79,.48,.40][cfg.weather]
+ mix.downpour=rain*[0,.22,1.08,1.25][cfg.weather]
+ mix.thunder=cfg.weather===3?rain*.49:0
  const divisor=Math.sqrt(80**2+Math.hypot(...Object.values(mix))**2*.55)
  for(const [key,node] of Object.entries(layers)){
   const target=volume*mix[key]/divisor*(key==='birds'?.55:1)
   if(node.lastTarget===target)continue
   node.lastTarget=target
-  node.gain.setTargetAtTime(target,ctx.currentTime,.12)
+  node.gain.setTargetAtTime(target,ctx.currentTime,volume&&['rain','drizzle','downpour','thunder'].includes(key)?.42:.12)
  }
 }
 function sound(){
